@@ -76,23 +76,29 @@ git clone git@github.com:<seu-usuario>/<seu-repo>.git
 cd <seu-repo>
 ```
 
-### 2. Teste o ambiente com o exemplo anônimo
-Com **uv** (cria `.venv` e instala dependências automaticamente):
+### 2. Instale o comando `cv-vault` (uma única vez)
+Para não precisar digitar `uv run` ou `pip` toda vez, instale a CLI em modo editável:
+
 ```bash
-uv run scripts/build_cv.py applications/example-job
+uv tool install --editable .
+# ou com pip: pip install -e .
 ```
 
-Ou com **pip**:
+Teste o ambiente com o exemplo anônimo:
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/build_cv.py applications/example-job
+cv-vault build applications/example-job
 ```
 
 Se tudo estiver certo, você verá:
 ```text
 OK: .../applications/example-job/cv.pdf gerado com sucesso (1 página, engine=typst, idioma=pt).
+```
+
+*(Opcional) Se quiser atalhos ainda mais curtos no seu `~/.bashrc` ou `~/.zshrc`:*
+```bash
+alias cva="cv-vault apply"
+alias cvc="cv-vault copy"
+alias cvs="cv-vault status"
 ```
 
 ### 3. Preencha seu Vault pessoal
@@ -116,40 +122,40 @@ Crie uma pasta em `applications/<AAAA-MM>-<empresa>-<slug>/` com o arquivo `job.
 
 ```bash
 # Fluxo rápido em 1 comando (BYOK: copie .env.example para .env com GEMINI_API_KEY ou OPENAI_API_KEY)
-uv run cv-vault apply                           # Cole a vaga -> Ctrl+D -> gera pasta, payload.yaml, cv.pdf, ATS e form-kit
-uv run cv-vault apply --provider openai         # Força uso da OpenAI (ou --provider gemini)
+cv-vault apply                           # Copie a vaga -> Enter -> gera pasta, payload.yaml, cv.pdf, ATS e form-kit
+cv-vault apply --provider openai         # Força uso da OpenAI (ou --provider gemini)
 
 # 1. Wizard interativo para criar profile.yaml e skills.yaml sem editar YAML na mão
-uv run cv-vault init
+cv-vault init
 
 # 2. Importar projetos direto do GitHub (gera rascunhos em projects/*.yaml)
-uv run cv-vault import github owner/repo1 https://github.com/owner/repo2
+cv-vault import github owner/repo1 https://github.com/owner/repo2
 
 # 3. Extrair texto de um CV antigo ou PDF do LinkedIn para rascunho (.tmp/imported_cv.txt)
-uv run cv-vault import pdf caminho/para/linkedin.pdf
+cv-vault import pdf caminho/para/linkedin.pdf
 
 # 4. Criar pasta de candidatura já puxando a vaga da área de transferência
-uv run cv-vault new empresa estagio-dados --clipboard
+cv-vault new empresa estagio-dados --clipboard
 
 # 5. Compilar PDF de 1 página com Typst (padrão)
-uv run cv-vault build applications/<pasta>
+cv-vault build applications/<pasta>
 
 # 6. Compilar PDF com Typst + exportar cv.tex + validar IDs contra o vault local
-uv run cv-vault build applications/<pasta> --export-tex --strict-vault
+cv-vault build applications/<pasta> --export-tex --strict-vault
 
 # 7. Analisar aderência ATS (palavras-chave da vaga vs. CV e Vault)
-uv run cv-vault ats applications/<pasta>
+cv-vault ats applications/<pasta>
 
 # 8. Acompanhar status de todas as candidaturas
-uv run cv-vault status
-uv run cv-vault status set <pasta> applied   # draft | applied | interview | offer | rejected
+cv-vault status
+cv-vault status set <pasta> applied   # draft | applied | interview | offer | rejected
 
 # 9. Gerar kit de preenchimento para Gupy/Workday/Greenhouse e copiar campo por campo
-uv run cv-vault form applications/<pasta> --platform gupy
-uv run cv-vault copy applications/<pasta> --platform gupy
+cv-vault form applications/<pasta> --platform gupy
+cv-vault copy applications/<pasta> --platform gupy
 
 # 10. Verificar ambiente (typst/pdflatex) e integridade de todos os YAMLs
-uv run cv-vault doctor
+cv-vault doctor
 ```
 
 *(O comando legado `uv run scripts/build_cv.py applications/<pasta>` continua funcionando como wrapper de `cv-vault build`.)*
