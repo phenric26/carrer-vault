@@ -140,7 +140,11 @@ uv run cv-vault ats applications/<pasta>
 uv run cv-vault status
 uv run cv-vault status set <pasta> applied   # draft | applied | interview | offer | rejected
 
-# 9. Verificar ambiente (typst/pdflatex) e integridade de todos os YAMLs
+# 9. Gerar kit de preenchimento para Gupy/Workday/Greenhouse e copiar campo por campo
+uv run cv-vault form applications/<pasta> --platform gupy
+uv run cv-vault copy applications/<pasta> --platform gupy
+
+# 10. Verificar ambiente (typst/pdflatex) e integridade de todos os YAMLs
 uv run cv-vault doctor
 ```
 
