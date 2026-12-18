@@ -1,0 +1,188 @@
+% GitHub Repo and Documentation: https://github.com/devcelio/resume-template
+% Copyright (c) 2025 Celio B Junior. All rights reserved.
+%
+% Licensed under the Apache License, Version 2.0 (the "License");
+% you may not use this file except in compliance with the License.
+% You may obtain a copy of the License at
+%
+%     http://www.apache.org/licenses/LICENSE-2.0
+%
+% Adapted to Jinja2 for Career-as-Code (first job / internship layout).
+
+\documentclass[a4paper,10pt]{article}
+
+% --- PACOTES: BASE / IDIOMA ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\BLOCK{ if meta.language == 'pt' }
+\usepackage[brazilian]{babel}
+\BLOCK{ else }
+\usepackage[english]{babel}
+\BLOCK{ endif }
+
+% --- PACOTES: LAYOUT / TIPOGRAFIA ---
+\usepackage{geometry}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{array}
+\usepackage{tabularx}
+
+% --- PACOTES: LINKS / BOOKMARKS ---
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{xurl}
+
+% --- CONFIGURAÇÃO: MARGENS / ESPAÇAMENTO ---
+\geometry{top=1.5cm, bottom=1.5cm, left=1.5cm, right=1.5cm}
+\setcounter{secnumdepth}{0}
+\setlist[itemize]{
+    leftmargin=0.75em,
+    itemsep=0.2em,
+    topsep=0.25em,
+    parsep=0em,
+    partopsep=0em
+}
+
+\pagestyle{empty}
+
+% --- CONFIGURAÇÃO: METADADOS / LINKS ---
+\hypersetup{
+    pdftitle={CV \VAR{profile.name}},
+    pdfauthor={\VAR{profile.name}},
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black,
+    bookmarksdepth=2
+}
+
+% --- CONFIGURAÇÃO: TÍTULOS ---
+\titleformat{\section}
+{\Large\bfseries}
+{}
+{0em}
+{}
+[\titlerule\vspace{0.5ex}]
+\titleformat{\subsection}
+{\normalsize\bfseries}
+{}
+{0em}
+{}
+\titlespacing*{\subsection}{0pt}{0.35em}{0.15em}
+
+% Macro para entradas do currículo com bookmark no PDF
+\newcounter{cventry}
+\newcommand{\cventry}[4]{%
+    \refstepcounter{cventry}%
+    \phantomsection%
+    \pdfbookmark[2]{#1}{cventry-\thecventry}%
+    \noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}X@{}}
+    \textbf{#1} & #2 \\
+    \textit{#3} & \textit{#4} \\
+    \end{tabularx}\par
+}
+
+\BLOCK{ if meta.language == 'pt' }
+  \newcommand{\secSummary}{Resumo}
+  \newcommand{\secEducation}{Formação Acadêmica}
+  \newcommand{\secExperience}{Experiência}
+  \newcommand{\secProjects}{Projetos}
+  \newcommand{\secSkills}{Habilidades}
+  \newcommand{\lblLanguages}{Idiomas}
+  \newcommand{\lblExpected}{Previsão:}
+\BLOCK{ else }
+  \newcommand{\secSummary}{Summary}
+  \newcommand{\secEducation}{Education}
+  \newcommand{\secExperience}{Experience}
+  \newcommand{\secProjects}{Projects}
+  \newcommand{\secSkills}{Skills}
+  \newcommand{\lblLanguages}{Languages}
+  \newcommand{\lblExpected}{Expected:}
+\BLOCK{ endif }
+
+% --- INÍCIO DO DOCUMENTO ---
+\begin{document}
+
+% --- CABEÇALHO ---
+\begin{center}
+    {\LARGE \textbf{\VAR{profile.name}}}
+    \\ [0.1cm]
+    \VAR{profile.location}
+    \BLOCK{ if profile.phone }
+    {\textbullet}
+    \VAR{profile.phone}
+    \BLOCK{ endif }
+    \BLOCK{ if profile.email }
+    {\textbullet}
+    \href{mailto:\VAR{profile.email_raw}}{\VAR{profile.email}}
+    \BLOCK{ endif }
+    \BLOCK{ if profile.linkedin }
+    {\textbullet}
+    \href{https://\VAR{profile.linkedin_raw}}{LinkedIn}
+    \BLOCK{ endif }
+    \BLOCK{ if profile.github }
+    {\textbullet}
+    \href{https://\VAR{profile.github_raw}}{\VAR{profile.github}}
+    \BLOCK{ endif }
+    \BLOCK{ if profile.portfolio }
+    {\textbullet}
+    \href{https://\VAR{profile.portfolio_raw}}{\BLOCK{ if meta.language == 'pt' }Portfólio\BLOCK{ else }Portfolio\BLOCK{ endif }}
+    \BLOCK{ endif }
+\end{center}
+
+% --- RESUMO ---
+\BLOCK{ if profile.summary }
+\section{\secSummary}
+\VAR{profile.summary}
+\BLOCK{ endif }
+
+% --- FORMAÇÃO ACADÊMICA (no início para primeira vaga / estágio) ---
+\BLOCK{ if education }
+\section{\secEducation}
+\BLOCK{ for edu in education }
+    \cventry{\VAR{edu.institution}}{\VAR{edu.location}}{\VAR{edu.degree}\BLOCK{ if edu.gpa } (\VAR{edu.gpa})\BLOCK{ endif }}{\lblExpected{} \VAR{edu.expected_graduation}}
+\BLOCK{ endfor }
+\BLOCK{ endif }
+
+% --- EXPERIÊNCIA ---
+\BLOCK{ if experiences }
+\section{\secExperience}
+\BLOCK{ for exp in experiences }
+    \cventry{\VAR{exp.org}}{\VAR{exp.location}}{\VAR{exp.role}\BLOCK{ if exp.link } (\href{https://\VAR{exp.link_raw}}{\VAR{exp.link}})\BLOCK{ endif }}{\VAR{exp.period}}
+        \begin{itemize}
+\BLOCK{ for b in exp.bullets }
+            \item \BLOCK{ if b.label }\textbf{\VAR{b.label}:} \BLOCK{ endif }\VAR{b.text}
+\BLOCK{ endfor }
+        \end{itemize}
+\BLOCK{ endfor }
+\BLOCK{ endif }
+
+% --- PROJETOS ---
+\BLOCK{ if projects }
+\section{\secProjects}
+\BLOCK{ for proj in projects }
+    \cventry{\VAR{proj.title}}{\BLOCK{ if proj.link }\href{https://\VAR{proj.link_raw}}{\VAR{proj.link}}\BLOCK{ endif }}{\VAR{proj.subtitle}}{\VAR{proj.year}}
+        \begin{itemize}
+\BLOCK{ for b in proj.bullets }
+            \item \BLOCK{ if b.label }\textbf{\VAR{b.label}:} \BLOCK{ endif }\VAR{b.text}
+\BLOCK{ endfor }
+        \end{itemize}
+\BLOCK{ endfor }
+\BLOCK{ endif }
+
+% --- HABILIDADES ---
+\BLOCK{ if skills_groups or languages_line }
+\section{\secSkills}
+    \begin{itemize}
+\BLOCK{ for group in skills_groups }
+        \item \textbf{\VAR{group.label}:} \VAR{group['items'] | join(', ')}
+\BLOCK{ endfor }
+\BLOCK{ if languages_line }
+        \item \textbf{\lblLanguages:} \VAR{languages_line}
+\BLOCK{ endif }
+    \end{itemize}
+\BLOCK{ endif }
+
+\end{document}

@@ -1,0 +1,129 @@
+// Adapted from devcelio/resume-template (Apache 2.0) to Typst + Jinja2
+// First job / internship layout (Education at the top)
+
+#set document(
+  title: "CV << profile.name >>",
+  author: "<< profile.name >>",
+)
+
+#set page(
+  paper: "a4",
+  margin: (top: 1.5cm, bottom: 1.5cm, left: 1.5cm, right: 1.5cm),
+)
+
+#set text(
+  font: ("New Computer Modern", "Liberation Serif", "DejaVu Serif"),
+  size: 10pt,
+  lang: "<< meta.language >>",
+)
+
+#set par(
+  justify: false,
+  leading: 0.55em,
+  spacing: 0.45em,
+)
+
+#set list(
+  indent: 0.35em,
+  body-indent: 0.4em,
+  spacing: 0.3em,
+)
+
+#show link: set text(fill: black)
+
+#let section_title(title) = {
+  v(0.55em)
+  text(size: 13pt, weight: "bold")[#title]
+  v(-0.15em)
+  line(length: 100%, stroke: 0.5pt + black)
+  v(0.25em)
+}
+
+#let cventry(org, right_top, role, right_bottom) = {
+  grid(
+    columns: (1fr, auto),
+    column-gutter: 8pt,
+    row-gutter: 4.5pt,
+    align(left)[*#org*],
+    align(right)[#right_top],
+    align(left)[_#role _],
+    align(right)[_#right_bottom _],
+  )
+  v(0.15em)
+}
+
+// ==================== HEADER ====================
+#align(center)[
+  #text(size: 17pt, weight: "bold")[<< profile.name >>]
+  #v(0.15em)
+  << profile.location >>
+  <% if profile.phone %> #sym.bullet << profile.phone >> <% endif %>
+  <% if profile.email %> #sym.bullet #link("mailto:<< profile.email_raw >>")[<< profile.email >>] <% endif %>
+  <% if profile.linkedin %> #sym.bullet #link("https://<< profile.linkedin_raw >>")[LinkedIn] <% endif %>
+  <% if profile.github %> #sym.bullet #link("https://<< profile.github_raw >>")[<< profile.github >>] <% endif %>
+  <% if profile.portfolio %> #sym.bullet #link("https://<< profile.portfolio_raw >>")[<% if meta.language == 'pt' %>Portfólio<% else %>Portfolio<% endif %>] <% endif %>
+]
+
+// ==================== SUMMARY ====================
+<% if profile.summary %>
+#section_title("<% if meta.language == 'pt' %>Resumo<% else %>Summary<% endif %>")
+<< profile.summary >>
+<% endif %>
+
+// ==================== EDUCATION ====================
+<% if education %>
+#section_title("<% if meta.language == 'pt' %>Formação Acadêmica<% else %>Education<% endif %>")
+<% for edu in education %>
+#cventry(
+  [<< edu.institution >>],
+  [<< edu.location >>],
+  [<< edu.degree >><% if edu.gpa %> (<< edu.gpa >>)<% endif %>],
+  [<% if meta.language == 'pt' %>Previsão:<% else %>Expected:<% endif %> << edu.expected_graduation >>],
+)
+<% endfor %>
+<% endif %>
+
+// ==================== EXPERIENCE ====================
+<% if experiences %>
+#section_title("<% if meta.language == 'pt' %>Experiência<% else %>Experience<% endif %>")
+<% for exp in experiences %>
+#cventry(
+  [<< exp.org >>],
+  [<< exp.location >>],
+  [<< exp.role >><% if exp.link %> (#link("https://<< exp.link_raw >>")[<< exp.link >>])<% endif %>],
+  [<< exp.period >>],
+)
+<% for b in exp.bullets %>
+- <% if b.label %>*<< b.label >>:* <% endif %><< b.text >>
+<% endfor %>
+<% if not loop.last %>#v(0.25em)<% endif %>
+<% endfor %>
+<% endif %>
+
+// ==================== PROJECTS ====================
+<% if projects %>
+#section_title("<% if meta.language == 'pt' %>Projetos<% else %>Projects<% endif %>")
+<% for proj in projects %>
+#cventry(
+  [<< proj.title >>],
+  [<% if proj.link %>#link("https://<< proj.link_raw >>")[<< proj.link >>]<% endif %>],
+  [<< proj.subtitle >>],
+  [<< proj.year >>],
+)
+<% for b in proj.bullets %>
+- <% if b.label %>*<< b.label >>:* <% endif %><< b.text >>
+<% endfor %>
+<% if not loop.last %>#v(0.25em)<% endif %>
+<% endfor %>
+<% endif %>
+
+// ==================== SKILLS ====================
+<% if skills_groups or languages_line %>
+#section_title("<% if meta.language == 'pt' %>Habilidades<% else %>Skills<% endif %>")
+<% for group in skills_groups %>
+- *<< group.label >>:* << group['items'] | join(', ') >>
+<% endfor %>
+<% if languages_line %>
+- *<% if meta.language == 'pt' %>Idiomas<% else %>Languages<% endif %>:* << languages_line >>
+<% endif %>
+<% endif %>
