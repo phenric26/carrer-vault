@@ -1,0 +1,53 @@
+meta:
+  language: "pt"
+  target_role: "Estágio em Engenharia de Dados e Backend"
+  company: "Empresa Exemplo"
+  application_id: "example-job"
+
+profile:
+  name: "Alex Silva"
+  location: "São Paulo, SP"
+  phone: "(11) 99999-0000"
+  email: "alex.silva@exemplo.com"
+  github: "github.com/alexsilva"
+  linkedin: "linkedin.com/in/alex-silva"
+  portfolio: "alexsilva.dev"
+  summary: "Graduando em Engenharia de Software na Universidade Exemplo (previsão Dez/2027), com experiência em projetos práticos com Python, SQL, FastAPI, Pandas e PostgreSQL. Foco em organização de dados, testes automatizados e ambientes reprodutíveis com Docker."
+
+education:
+  - institution: "Universidade Exemplo"
+    degree: "Bacharelado em Engenharia de Software"
+    location: "São Paulo, SP"
+    expected_graduation: "Dez/2027"
+    gpa: ""
+
+skills_groups:
+  - label: "Linguagens e Dados"
+    items: ["Python", "SQL", "Pandas", "PostgreSQL"]
+  - label: "Backend e Ferramentas"
+    items: ["FastAPI", "Docker", "Git", "Linux"]
+
+languages_line: "Português (Nativo), Inglês (Leitura e escrita técnica)"
+
+experiences:
+  - id: "exemplo-lab"
+    org: "Laboratório de Sistemas - Universidade Exemplo"
+    role: "Bolsista de Iniciação Científica"
+    location: "São Paulo, SP"
+    period: "Mar/2025 - Atual"
+    link: "github.com/alexsilva/lab-exemplo"
+    bullets:
+      - label: "Pipelines de Dados"
+        text: "Desenvolvi scripts em Python e Pandas para limpeza, padronização e validação de conjuntos de dados experimentais."
+      - label: "Reprodutibilidade"
+        text: "Documentei o fluxo de execução em Docker e versionei entregas com Git e revisão por Pull Requests."
+
+projects:
+  - id: "exemplo-api"
+    title: "API de Monitoramento de Indicadores"
+    subtitle: "Python, FastAPI, PostgreSQL, Docker"
+    year: "2026"
+    link: "github.com/alexsilva/monitor-indicadores"
+    bullets:
+      - label: "API e Banco Relacional"
+        text: "Construí API REST com FastAPI e PostgreSQL para ingestão e consulta de métricas operacionais com validação de schema."

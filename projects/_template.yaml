@@ -1,0 +1,30 @@
+# Template para registrar um projeto verificado em projects/<slug>.yaml
+# Copie este arquivo, renomeie para o slug do projeto e preencha apenas fatos reais.
+
+id: "exemplo-projeto"
+title: "Nome do Projeto"
+subtitle:
+  pt: "Contexto ou stack curta"
+  en: "Short context or stack"
+year: "2026"
+link: "github.com/seu-usuario/seu-projeto"
+
+stack:
+  - "Python"
+  - "Docker"
+
+tags:
+  - "infra"
+  - "automation"
+
+facts_verified:
+  - "Fato verificável 1 sobre arquitetura, confiabilidade ou resultado."
+  - "Fato verificável 2."
+
+bullets:
+  pt:
+    - label: "Foco curto"
+      text: "Descrição objetiva baseada apenas em facts_verified, sem travessões."
+  en:
+    - label: "Short focus"
+      text: "Objective description based only on facts_verified, without em-dashes."

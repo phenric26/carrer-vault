@@ -1,0 +1,43 @@
+# Copie este arquivo para `skills.yaml` e preencha apenas com tecnologias que você realmente usa.
+# cp skills.example.yaml skills.yaml
+# Níveis permitidos: production | project | lab | basic | never_claim
+
+groups:
+  - category:
+      pt: "Linguagens"
+      en: "Languages"
+    items:
+      - name: "Python"
+        level: "project"
+      - name: "SQL"
+        level: "project"
+      - name: "TypeScript"
+        level: "basic"
+
+  - category:
+      pt: "Backend & Dados"
+      en: "Backend & Data"
+    items:
+      - name: "FastAPI"
+        level: "project"
+      - name: "PostgreSQL"
+        level: "project"
+      - name: "Pandas"
+        level: "project"
+
+  - category:
+      pt: "Infraestrutura & Ferramentas"
+      en: "Infrastructure & Tools"
+    items:
+      - name: "Docker"
+        level: "lab"
+      - name: "Git"
+        level: "project"
+      - name: "Linux"
+        level: "lab"
+
+never_claim:
+  # Tecnologias que você NÃO domina e que o validador deve bloquear automaticamente
+  - "Kubernetes"
+  - "Terraform"
+  - "Rust"

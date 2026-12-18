@@ -1,0 +1,25 @@
+# Copie este arquivo para `profile.yaml` e preencha apenas com seus dados reais.
+# cp profile.example.yaml profile.yaml
+
+name: "Alex Silva"
+location: "São Paulo, SP"
+phone: "(11) 99999-0000"
+email: "alex.silva@exemplo.com"
+github: "github.com/alexsilva"
+linkedin: "linkedin.com/in/alex-silva"
+portfolio: "alexsilva.dev" # Opcional
+
+education:
+  - institution:
+      pt: "Universidade Exemplo"
+      en: "Example University"
+    degree:
+      pt: "Bacharelado em Engenharia de Software"
+      en: "B.Sc. in Software Engineering"
+    location: "São Paulo, SP"
+    expected_graduation: "Dez/2027"
+    gpa: "" # Opcional
+
+languages:
+  pt: "Português (Nativo), Inglês (Leitura e escrita técnica)"
+  en: "Portuguese (Native), English (Technical reading and writing)"

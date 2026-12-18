@@ -1,0 +1,29 @@
+# Template para registrar uma experiência verificada em experiences/<slug>.yaml
+# Copie este arquivo, renomeie para o slug da experiência e preencha apenas fatos reais.
+
+id: "exemplo-experiencia"
+org: "Nome da Organização ou Laboratório"
+role:
+  pt: "Cargo em Português"
+  en: "Role in English"
+location: "Brasília, DF"
+period:
+  pt: "Mmm/AAAA - Atual"
+  en: "Mmm/YYYY - Present"
+link: "" # Opcional
+
+tags:
+  - "linux"
+  - "backend"
+
+facts_verified:
+  - "Fato verificável 1 (sem inventar métricas)."
+  - "Fato verificável 2."
+
+bullets:
+  pt:
+    - label: "Foco curto"
+      text: "Descrição objetiva baseada apenas em facts_verified, sem travessões."
+  en:
+    - label: "Short focus"
+      text: "Objective description based only on facts_verified, without em-dashes."
