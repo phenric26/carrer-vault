@@ -12,8 +12,10 @@ from pathlib import Path
 
 import yaml
 
+from career_vault.ats import analyze_ats
 from career_vault.builder import build_application, find_repo_root
 from career_vault.importers import import_github_repo, import_pdf_text
+from career_vault.tracker import VALID_STATUSES, list_applications, set_application_status
 
 
 def _read_clipboard() -> str:
@@ -164,6 +166,47 @@ def cmd_build(args: argparse.Namespace) -> int:
         return 1
 
 
+def cmd_ats(args: argparse.Namespace) -> int:
+    root = find_repo_root()
+    app_dir = Path(args.application_dir).resolve()
+    try:
+        report = analyze_ats(app_dir, root)
+    except Exception as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"=== ATS Match ({app_dir.name}) ===")
+    print(f"Cobertura: {report.coverage_pct:.0f}% ({len(report.covered)}/{report.total_detected} termos técnicos detectados)")
+    print(f"- Cobertos no CV: {', '.join(report.covered) if report.covered else '(nenhum)'}")
+    print(f"- Disponíveis no Vault (fora do CV): {', '.join(report.missed_in_vault) if report.missed_in_vault else '(nenhum)'}")
+    print(f"- Lacunas reais (ausentes do Vault): {', '.join(report.real_gaps) if report.real_gaps else '(nenhuma)'}")
+    return 0
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    root = find_repo_root()
+    if args.action == "set":
+        try:
+            set_application_status(root, args.folder, args.new_status)
+            print(f"OK: status de '{Path(args.folder).name}' atualizado para '{args.new_status}'.")
+            return 0
+        except Exception as exc:
+            print(f"Erro: {exc}", file=sys.stderr)
+            return 1
+
+    rows = list_applications(root, include_example=args.all)
+    if not rows:
+        print("Nenhuma candidatura encontrada em applications/.")
+        return 0
+
+    print(f"{'PASTA':<34} {'STATUS':<10} {'LANG':<5} {'PDF':<4} {'EMPRESA / VAGA'}")
+    print("-" * 92)
+    for r in rows:
+        pdf_flag = "OK" if r.has_pdf else "--"
+        print(f"{r.folder:<34} {r.status:<10} {r.language:<5} {pdf_flag:<4} {r.company} - {r.role}")
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     root = find_repo_root()
     ok = True
@@ -240,6 +283,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.add_argument("--engine", choices=["typst", "latex"], default="typst", help="Motor de compilação.")
     p_build.add_argument("--strict-vault", action="store_true", help="Exige que todos os IDs existam em experiences/ e projects/.")
     p_build.set_defaults(func=cmd_build)
+
+    p_ats = sub.add_parser("ats", help="Analisa cobertura de palavras-chave técnicas entre job.md, payload.yaml e o vault.")
+    p_ats.add_argument("application_dir", help="Pasta da candidatura.")
+    p_ats.set_defaults(func=cmd_ats)
+
+    p_status = sub.add_parser("status", help="Lista candidaturas e gerencia status (draft, applied, interview, offer, rejected).")
+    p_status.add_argument("--all", action="store_true", help="Inclui example-job na listagem.")
+    p_status.set_defaults(func=cmd_status, action="list")
+    status_sub = p_status.add_subparsers(dest="action")
+    p_status_set = status_sub.add_parser("set", help="Atualiza o status de uma candidatura.")
+    p_status_set.add_argument("folder", help="Nome ou caminho da pasta da candidatura.")
+    p_status_set.add_argument("new_status", choices=list(VALID_STATUSES), help="Novo status.")
+    p_status_set.set_defaults(func=cmd_status, action="set")
 
     p_doc = sub.add_parser("doctor", help="Verifica ambiente (typst/pdflatex) e integridade dos YAMLs.")
     p_doc.set_defaults(func=cmd_doctor)
