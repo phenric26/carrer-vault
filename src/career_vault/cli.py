@@ -309,9 +309,29 @@ def cmd_apply(args: argparse.Namespace) -> int:
             return 1
         job_text = job_file.read_text(encoding="utf-8")
     else:
-        print("Cole a descrição completa da vaga abaixo.")
-        print("Quando terminar, pressione Enter e depois Ctrl+D (Linux/macOS) ou Ctrl+Z+Enter (Windows):\n")
-        job_text = sys.stdin.read().strip()
+        print("1. Copie a descrição completa da vaga no navegador (Ctrl+C).")
+        choice = input(
+            "2. Pressione [Enter] para ler do clipboard (ou digite 'editor' para abrir seu editor): "
+        ).strip().lower()
+        if choice == "editor":
+            import os
+            import tempfile
+
+            editor = os.environ.get("EDITOR") or shutil.which("nvim") or shutil.which("nano") or "vi"
+            with tempfile.NamedTemporaryFile(suffix=".md", delete=False, mode="w", encoding="utf-8") as tf:
+                tf.write("# Cole a descrição da vaga abaixo, salve e feche o editor\n\n")
+                temp_path = Path(tf.name)
+            try:
+                subprocess.run([editor, str(temp_path)], check=False)
+                job_text = temp_path.read_text(encoding="utf-8").strip()
+            finally:
+                temp_path.unlink(missing_ok=True)
+        else:
+            try:
+                job_text = _read_clipboard()
+            except RuntimeError as exc:
+                print(f"Erro: {exc}", file=sys.stderr)
+                return 1
         if not job_text:
             print("Erro: nenhuma descrição de vaga informada.", file=sys.stderr)
             return 1
