@@ -1,0 +1,11 @@
+[project]
+name = "career-vault"
+version = "0.1.0"
+description = "Career-as-Code: structured career vault and 1-page LaTeX CV generator"
+requires-python = ">=3.11"
+dependencies = [
+    "jinja2>=3.1.4",
+    "pydantic>=2.9.0",
+    "pypdf>=5.0.0",
+    "pyyaml>=6.0.2",
+]

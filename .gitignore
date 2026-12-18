@@ -1,0 +1,33 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build artifacts (Typst / LaTeX)
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+applications/*/build/
+applications/example-job/cv.pdf
+applications/example-job/cv.tex
+
+# Dados pessoais do vault (nunca versionar no template público)
+profile.yaml
+skills.yaml
+experiences/*.yaml
+!experiences/_template.yaml
+projects/*.yaml
+!projects/_template.yaml
+applications/*
+!applications/.gitkeep
+!applications/example-job/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
