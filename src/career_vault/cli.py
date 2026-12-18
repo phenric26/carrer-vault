@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+from career_vault.apply import run_apply
 from career_vault.ats import analyze_ats
 from career_vault.builder import build_application, find_repo_root
 from career_vault.forms import PLATFORM_SUMMARY_LIMITS, write_form_kit
@@ -290,6 +291,47 @@ def cmd_copy(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_apply(args: argparse.Namespace) -> int:
+    root = find_repo_root()
+    target_dir: Path | None = None
+
+    if args.dir:
+        target_dir = Path(args.dir).resolve()
+        job_file = target_dir / "job.md"
+        if not job_file.exists():
+            print(f"Erro: job.md não encontrado em {target_dir}", file=sys.stderr)
+            return 1
+        job_text = job_file.read_text(encoding="utf-8")
+    elif args.file:
+        job_file = Path(args.file).resolve()
+        if not job_file.exists():
+            print(f"Erro: arquivo não encontrado: {job_file}", file=sys.stderr)
+            return 1
+        job_text = job_file.read_text(encoding="utf-8")
+    else:
+        print("Cole a descrição completa da vaga abaixo.")
+        print("Quando terminar, pressione Enter e depois Ctrl+D (Linux/macOS) ou Ctrl+Z+Enter (Windows):\n")
+        job_text = sys.stdin.read().strip()
+        if not job_text:
+            print("Erro: nenhuma descrição de vaga informada.", file=sys.stderr)
+            return 1
+
+    try:
+        run_apply(
+            root,
+            job_text,
+            provider=args.provider,
+            model=args.model,
+            platform=args.platform,
+            export_tex=args.export_tex,
+            app_dir=target_dir,
+        )
+        return 0
+    except Exception as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     root = find_repo_root()
     ok = True
@@ -399,6 +441,28 @@ def build_parser() -> argparse.ArgumentParser:
         help="Plataforma alvo (padrão: gupy).",
     )
     p_copy.set_defaults(func=cmd_copy)
+
+    p_apply = sub.add_parser(
+        "apply",
+        help="Fluxo único (BYOK): cole a vaga e gere pasta, payload.yaml, cv.pdf (1 página), ATS e form-kit.",
+    )
+    p_apply.add_argument("--file", help="Arquivo .md/.txt com a descrição da vaga (se omitido, lê do terminal).")
+    p_apply.add_argument("--dir", help="Reutiliza uma pasta existente em applications/ contendo job.md.")
+    p_apply.add_argument(
+        "--provider",
+        choices=["auto", "gemini", "openai"],
+        default="auto",
+        help="Provedor LLM (padrão: auto, detecta GEMINI_API_KEY ou OPENAI_API_KEY).",
+    )
+    p_apply.add_argument("--model", help="Modelo específico (ex: gemini-2.5-flash ou gpt-4o-mini).")
+    p_apply.add_argument(
+        "--platform",
+        choices=list(PLATFORM_SUMMARY_LIMITS.keys()),
+        default="gupy",
+        help="Plataforma para o form-kit (padrão: gupy).",
+    )
+    p_apply.add_argument("--export-tex", action="store_true", help="Exporta também cv.tex.")
+    p_apply.set_defaults(func=cmd_apply)
 
     p_doc = sub.add_parser("doctor", help="Verifica ambiente (typst/pdflatex) e integridade dos YAMLs.")
     p_doc.set_defaults(func=cmd_doctor)

@@ -18,6 +18,7 @@ applications/example-job/cv.pdf
 applications/example-job/cv.tex
 
 # Dados pessoais do vault (nunca versionar no template público)
+.env
 profile.yaml
 skills.yaml
 experiences/*.yaml
