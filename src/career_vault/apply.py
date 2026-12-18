@@ -167,7 +167,7 @@ def run_apply(
     load_dotenv(repo_root)
     chosen_provider, api_key = resolve_provider(provider)
     chosen_model = model or (
-        "gemini-2.5-flash" if chosen_provider == "gemini" else "gpt-4o-mini"
+        "gemini-3.5-flash-lite" if chosen_provider == "gemini" else "gpt-4o-mini"
     )
 
     vault_bundle = _load_vault_bundle(repo_root)

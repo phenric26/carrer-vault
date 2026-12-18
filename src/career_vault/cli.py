@@ -474,7 +474,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="auto",
         help="Provedor LLM (padrão: auto, detecta GEMINI_API_KEY ou OPENAI_API_KEY).",
     )
-    p_apply.add_argument("--model", help="Modelo específico (ex: gemini-2.5-flash ou gpt-4o-mini).")
+    p_apply.add_argument("--model", help="Modelo específico (ex: gemini-3.5-flash-lite ou gpt-4o-mini).")
     p_apply.add_argument(
         "--platform",
         choices=list(PLATFORM_SUMMARY_LIMITS.keys()),
