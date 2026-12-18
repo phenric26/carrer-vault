@@ -14,6 +14,7 @@ import yaml
 
 from career_vault.ats import analyze_ats
 from career_vault.builder import build_application, find_repo_root
+from career_vault.forms import PLATFORM_SUMMARY_LIMITS, write_form_kit
 from career_vault.importers import import_github_repo, import_pdf_text
 from career_vault.tracker import VALID_STATUSES, list_applications, set_application_status
 
@@ -32,6 +33,23 @@ def _read_clipboard() -> str:
                 return res.stdout.strip()
     raise RuntimeError(
         "Não foi possível ler a área de transferência (instale wl-clipboard, xclip ou xsel)."
+    )
+
+
+def _write_clipboard(text: str) -> str:
+    candidates = [
+        (["wl-copy"], "wl-copy"),
+        (["xclip", "-selection", "clipboard"], "xclip"),
+        (["xsel", "--clipboard", "--input"], "xsel"),
+        (["pbcopy"], "pbcopy"),
+    ]
+    for cmd, name in candidates:
+        if shutil.which(cmd[0]):
+            res = subprocess.run(cmd, input=text, text=True, capture_output=True)
+            if res.returncode == 0:
+                return name
+    raise RuntimeError(
+        "Não foi possível copiar para a área de transferência (instale wl-clipboard, xclip ou xsel)."
     )
 
 
@@ -207,6 +225,71 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_form(args: argparse.Namespace) -> int:
+    app_dir = Path(args.application_dir).resolve()
+    try:
+        out_path, kit, steps = write_form_kit(app_dir, platform=args.platform)
+    except Exception as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+
+    summary = kit["summary"]
+    limit_flag = "OK" if summary["within_limit"] else "ACIMA DO LIMITE"
+    print(f"OK: form-kit salvo em {out_path}")
+    print(f"- Plataforma: {kit['platform']}")
+    print(f"- Resumo: {summary['length']}/{summary['limit']} chars ({limit_flag})")
+    print(f"- Experiências: {len(kit['experiences'])} | Skills: {len(kit['skills'])} | Passos de cópia: {len(steps)}")
+    print(f"Próximo passo: rode `uv run cv-vault copy {args.application_dir} --platform {args.platform}` para colar campo por campo.")
+    return 0
+
+
+def cmd_copy(args: argparse.Namespace) -> int:
+    app_dir = Path(args.application_dir).resolve()
+    try:
+        _, _, steps = write_form_kit(app_dir, platform=args.platform)
+    except Exception as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+
+    if not steps:
+        print("Nenhum campo disponível para cópia.")
+        return 0
+
+    print(f"=== Modo Copia-e-Cola Guiado ({args.platform}) ===")
+    print("Controles: [Enter] próximo | [p] anterior | [q] sair\n")
+
+    idx = 0
+    total = len(steps)
+    while 0 <= idx < total:
+        step = steps[idx]
+        try:
+            tool = _write_clipboard(step.value)
+        except RuntimeError as exc:
+            print(f"Erro: {exc}", file=sys.stderr)
+            return 1
+
+        hint_str = f" ({step.hint})" if step.hint else ""
+        preview = step.value.replace("\n", " | ")
+        if len(preview) > 95:
+            preview = preview[:92] + "..."
+        print(f"[{idx + 1}/{total}] {step.label}{hint_str} -> COPIADO ({tool})")
+        print(f"    {preview}")
+        try:
+            choice = input("    > ").strip().lower()
+        except EOFError:
+            break
+
+        if choice == "q":
+            break
+        if choice == "p":
+            idx = max(0, idx - 1)
+        else:
+            idx += 1
+
+    print("Concluído.")
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     root = find_repo_root()
     ok = True
@@ -296,6 +379,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_status_set.add_argument("folder", help="Nome ou caminho da pasta da candidatura.")
     p_status_set.add_argument("new_status", choices=list(VALID_STATUSES), help="Novo status.")
     p_status_set.set_defaults(func=cmd_status, action="set")
+
+    p_form = sub.add_parser("form", help="Gera build/form-kit.json estruturado para Gupy, Workday, Greenhouse ou genérico.")
+    p_form.add_argument("application_dir", help="Pasta da candidatura.")
+    p_form.add_argument(
+        "--platform",
+        choices=list(PLATFORM_SUMMARY_LIMITS.keys()),
+        default="gupy",
+        help="Plataforma alvo (padrão: gupy).",
+    )
+    p_form.set_defaults(func=cmd_form)
+
+    p_copy = sub.add_parser("copy", help="Modo copia-e-cola guiado: copia cada campo do formulário para o clipboard.")
+    p_copy.add_argument("application_dir", help="Pasta da candidatura.")
+    p_copy.add_argument(
+        "--platform",
+        choices=list(PLATFORM_SUMMARY_LIMITS.keys()),
+        default="gupy",
+        help="Plataforma alvo (padrão: gupy).",
+    )
+    p_copy.set_defaults(func=cmd_copy)
 
     p_doc = sub.add_parser("doctor", help="Verifica ambiente (typst/pdflatex) e integridade dos YAMLs.")
     p_doc.set_defaults(func=cmd_doctor)
