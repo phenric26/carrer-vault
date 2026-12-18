@@ -6,6 +6,7 @@ import datetime
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -57,6 +58,39 @@ def resolve_provider(provider: Provider) -> tuple[Literal["gemini", "openai"], s
     )
 
 
+def _post_json_with_retry(
+    url: str,
+    body: dict,
+    headers: dict[str, str],
+    provider_label: str,
+    retries: int = 3,
+) -> dict:
+    payload_bytes = json.dumps(body).encode("utf-8")
+    for attempt in range(1, retries + 1):
+        req = urllib.request.Request(
+            url,
+            data=payload_bytes,
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")[:500]
+            if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
+                wait_s = 2 * attempt
+                print(
+                    f"API {provider_label} ocupada ({exc.code}). Tentando novamente em {wait_s}s ({attempt}/{retries})..."
+                )
+                time.sleep(wait_s)
+                continue
+            raise RuntimeError(
+                f"Erro na API {provider_label} ({exc.code}): {err_body}"
+            ) from exc
+    raise RuntimeError(f"Erro inesperado na API {provider_label}.")
+
+
 def _call_gemini(api_key: str, model: str, system_prompt: str, user_prompt: str) -> str:
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -70,19 +104,9 @@ def _call_gemini(api_key: str, model: str, system_prompt: str, user_prompt: str)
             "responseMimeType": "application/json",
         },
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
+    data = _post_json_with_retry(
+        url, body, {"Content-Type": "application/json"}, "Gemini"
     )
-    try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")[:500]
-        raise RuntimeError(f"Erro na API Gemini ({exc.code}): {err_body}") from exc
-
     candidates = data.get("candidates") or []
     if not candidates:
         raise RuntimeError(f"Resposta vazia da API Gemini: {data}")
@@ -101,22 +125,12 @@ def _call_openai(api_key: str, model: str, system_prompt: str, user_prompt: str)
             {"role": "user", "content": user_prompt},
         ],
     }
-    req = urllib.request.Request(
+    data = _post_json_with_retry(
         url,
-        data=json.dumps(body).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
-        method="POST",
+        body,
+        {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+        "OpenAI",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")[:500]
-        raise RuntimeError(f"Erro na API OpenAI ({exc.code}): {err_body}") from exc
-
     choices = data.get("choices") or []
     if not choices:
         raise RuntimeError(f"Resposta vazia da API OpenAI: {data}")
