@@ -112,18 +112,32 @@ Crie uma pasta em `applications/<AAAA-MM>-<empresa>-<slug>/` com o arquivo `job.
 
 ---
 
-## Comandos Úteis
+## Comandos Úteis (`cv-vault` CLI)
 
 ```bash
-# Compilar PDF de 1 página com Typst (padrão)
-uv run scripts/build_cv.py applications/<pasta>
+# 1. Wizard interativo para criar profile.yaml e skills.yaml sem editar YAML na mão
+uv run cv-vault init
 
-# Compilar PDF com Typst E exportar cv.tex para edição manual / Overleaf
-uv run scripts/build_cv.py applications/<pasta> --export-tex
+# 2. Importar projetos direto do GitHub (gera rascunhos em projects/*.yaml)
+uv run cv-vault import github owner/repo1 https://github.com/owner/repo2
 
-# Compilar PDF diretamente via LaTeX (requer pdflatex instalado)
-uv run scripts/build_cv.py applications/<pasta> --engine latex
+# 3. Extrair texto de um CV antigo ou PDF do LinkedIn para rascunho (.tmp/imported_cv.txt)
+uv run cv-vault import pdf caminho/para/linkedin.pdf
+
+# 4. Criar pasta de candidatura já puxando a vaga da área de transferência
+uv run cv-vault new empresa estagio-dados --clipboard
+
+# 5. Compilar PDF de 1 página com Typst (padrão)
+uv run cv-vault build applications/<pasta>
+
+# 6. Compilar PDF com Typst + exportar cv.tex + validar IDs contra o vault local
+uv run cv-vault build applications/<pasta> --export-tex --strict-vault
+
+# 7. Verificar ambiente (typst/pdflatex) e integridade de todos os YAMLs
+uv run cv-vault doctor
 ```
+
+*(O comando legado `uv run scripts/build_cv.py applications/<pasta>` continua funcionando como wrapper de `cv-vault build`.)*
 
 ---
 
