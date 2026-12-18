@@ -115,6 +115,10 @@ Crie uma pasta em `applications/<AAAA-MM>-<empresa>-<slug>/` com o arquivo `job.
 ## Comandos Úteis (`cv-vault` CLI)
 
 ```bash
+# Fluxo rápido em 1 comando (BYOK: copie .env.example para .env com GEMINI_API_KEY ou OPENAI_API_KEY)
+uv run cv-vault apply                           # Cole a vaga -> Ctrl+D -> gera pasta, payload.yaml, cv.pdf, ATS e form-kit
+uv run cv-vault apply --provider openai         # Força uso da OpenAI (ou --provider gemini)
+
 # 1. Wizard interativo para criar profile.yaml e skills.yaml sem editar YAML na mão
 uv run cv-vault init
 
