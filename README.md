@@ -133,7 +133,14 @@ uv run cv-vault build applications/<pasta>
 # 6. Compilar PDF com Typst + exportar cv.tex + validar IDs contra o vault local
 uv run cv-vault build applications/<pasta> --export-tex --strict-vault
 
-# 7. Verificar ambiente (typst/pdflatex) e integridade de todos os YAMLs
+# 7. Analisar aderência ATS (palavras-chave da vaga vs. CV e Vault)
+uv run cv-vault ats applications/<pasta>
+
+# 8. Acompanhar status de todas as candidaturas
+uv run cv-vault status
+uv run cv-vault status set <pasta> applied   # draft | applied | interview | offer | rejected
+
+# 9. Verificar ambiente (typst/pdflatex) e integridade de todos os YAMLs
 uv run cv-vault doctor
 ```
 
