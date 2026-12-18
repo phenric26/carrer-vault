@@ -1,7 +1,11 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "career-vault"
-version = "0.1.0"
-description = "Career-as-Code: structured career vault and 1-page LaTeX CV generator"
+version = "0.2.0"
+description = "Career-as-Code: structured career vault and 1-page Typst/LaTeX CV generator"
 requires-python = ">=3.11"
 dependencies = [
     "jinja2>=3.1.4",
@@ -9,3 +13,14 @@ dependencies = [
     "pypdf>=5.0.0",
     "pyyaml>=6.0.2",
 ]
+
+[project.scripts]
+cv-vault = "career_vault.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/career_vault"]
